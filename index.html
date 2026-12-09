@@ -13,7 +13,15 @@
   h1 { font-size: 20px; margin: 0 0 16px; }
   input, button { width: 100%; box-sizing: border-box; padding: 10px 12px; font-size: 15px;
                   border-radius: 8px; }
-  input { border: 1px solid #c9ced6; margin-bottom: 12px; }
+  input { border: 1px solid #c9ced6; }
+  .kolom { position: relative; margin-bottom: 12px; }
+  .kolom input { padding-right: 44px; }
+  .kolom input::-ms-reveal { display: none; }
+  .kolom #mata { position: absolute; right: 4px; top: 50%; transform: translateY(-50%);
+                 width: 34px; height: 34px; padding: 7px; background: none; color: #57606a; }
+  .kolom #mata:hover:not(:disabled) { background: #f0f2f5; }
+  #mata svg { display: block; width: 20px; height: 20px; }
+  #mata svg[hidden] { display: none; }
   button { border: 0; background: #1f6feb; color: #fff; cursor: pointer; }
   button:disabled { opacity: .6; }
   #pesan { color: #cf222e; font-size: 14px; min-height: 20px; margin: 10px 0 0; }
@@ -22,7 +30,13 @@
 <body>
 <form id="form">
   <h1>Masukkan kunci akses</h1>
-  <input id="kunci" type="password" autocomplete="off" autofocus required>
+  <div class="kolom">
+    <input id="kunci" type="password" autocomplete="off" autofocus required>
+    <button id="mata" type="button" aria-label="Tampilkan kunci" title="Tampilkan kunci">
+      <svg id="ikon-buka" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>
+      <svg id="ikon-tutup" hidden viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.6 5.1A10.9 10.9 0 0 1 12 5c6.5 0 10 7 10 7a17.6 17.6 0 0 1-2.2 3.2M6.6 6.6C3.8 8.4 2 12 2 12s3.5 7 10 7c1.9 0 3.6-.6 5-1.5"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/><path d="M2 2l20 20"/></svg>
+    </button>
+  </div>
   <button id="tombol" type="submit">Buka</button>
   <p id="pesan"></p>
 </form>
@@ -50,8 +64,21 @@ const sudahLewat = () => Date.now() > BERAKHIR.getTime();
 function tutup() {
   document.getElementById("kunci").disabled = true;
   document.getElementById("tombol").disabled = true;
+  document.getElementById("mata").disabled = true;
   document.getElementById("pesan").textContent = "Masa PoC sudah lewat.";
 }
+
+document.getElementById("mata").addEventListener("click", () => {
+  const input = document.getElementById("kunci");
+  const tampil = input.type === "password";
+  input.type = tampil ? "text" : "password";
+  document.getElementById("ikon-buka").toggleAttribute("hidden", tampil);
+  document.getElementById("ikon-tutup").toggleAttribute("hidden", !tampil);
+  const label = tampil ? "Sembunyikan kunci" : "Tampilkan kunci";
+  document.getElementById("mata").setAttribute("aria-label", label);
+  document.getElementById("mata").title = label;
+  input.focus();
+});
 if (sudahLewat()) tutup();
 
 document.getElementById("form").addEventListener("submit", async (e) => {
