@@ -43,10 +43,22 @@ async function buka(kunci) {
   return new TextDecoder().decode(isi);
 }
 
+// Batas masa PoC dalam WIB. Diperiksa memakai jam perangkat pengguna.
+const BERAKHIR = new Date("2026-12-16T23:00:00+07:00");
+const sudahLewat = () => Date.now() > BERAKHIR.getTime();
+
+function tutup() {
+  document.getElementById("kunci").disabled = true;
+  document.getElementById("tombol").disabled = true;
+  document.getElementById("pesan").textContent = "Masa PoC sudah lewat.";
+}
+if (sudahLewat()) tutup();
+
 document.getElementById("form").addEventListener("submit", async (e) => {
   e.preventDefault();
   const pesan = document.getElementById("pesan");
   const tombol = document.getElementById("tombol");
+  if (sudahLewat()) { tutup(); return; }
   if (!DATA) { pesan.textContent = "Tautan belum diatur."; return; }
   tombol.disabled = true;
   pesan.textContent = "";
